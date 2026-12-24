@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kagetsura Shin — Archives</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Shippori+Mincho:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --void-black: #030304;
+            --ash-dark: #0b0b0d;
+            --ash-mid: #1a1b1f;
+            --mist-grey: #8e9299;
+            --silver-edge: rgba(226, 232, 240, 0.22);
+            --ivory-ink: #f1f3f5;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background-color: var(--void-black);
+            color: var(--ivory-ink);
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-jp { font-family: 'Shippori Mincho', serif; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+
+        /* Fond Lycoris gris (image_47115b.jpg) */
+        .bg-lycoris {
+            background-color: #030304;
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(20, 20, 24, 0.25) 0%, rgba(3, 3, 4, 0.80) 70%, rgba(2, 2, 3, 0.96) 100%),
+                linear-gradient(180deg, rgba(3, 3, 4, 0.65) 0%, rgba(3, 3, 4, 0.28) 52%, rgba(3, 3, 4, 0.88) 100%),
+                url('image_47115b.jpg');
+            background-size: cover;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            filter: grayscale(100%) contrast(1.04);
+        }
+
+        /* Grain subtil type papier / pellicule argentique */
+        .film-grain {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+            background-size: 28px 28px;
+        }
+
+        /* Panneau en verre fumé / pierre d'encre */
+        .monochrome-panel {
+            background: linear-gradient(165deg, rgba(16, 17, 20, 0.78) 0%, rgba(7, 7, 9, 0.90) 100%);
+            border: 1px solid rgba(226, 232, 240, 0.16);
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.95),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+                inset 0 1px 20px rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Sceau gravé dans l'ardoise / argent */
+        .stone-seal {
+            background: radial-gradient(circle at 30% 25%, #3a3d45, #18191d 65%, #09090b 100%);
+            border: 1px solid rgba(241, 243, 245, 0.42);
+            box-shadow:
+                0 0 30px rgba(226, 232, 240, 0.12),
+                inset 0 2px 10px rgba(255, 255, 255, 0.16);
+        }
+
+        /* Ligne fine argentée */
+        .silver-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(226, 232, 240, 0.55) 50%, transparent 100%);
+        }
+
+        /* Pétales gris / cendres flottantes */
+        .ash-petal {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(241, 243, 245, 0.75) 0%, rgba(113, 113, 122, 0.15) 100%);
+            border-radius: 12px 2px 12px 2px;
+            pointer-events: none;
+            animation: driftPetal linear infinite;
+            filter: blur(0.3px);
+        }
+
+        @keyframes driftPetal {
+            0% { transform: translateY(-8vh) translateX(0) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.55; }
+            85% { opacity: 0.35; }
+            100% { transform: translateY(108vh) translateX(110px) rotate(420deg); opacity: 0; }
+        }
+
+        /* Lettrine élégante pour les chapitres d'histoire */
+        .drop-cap::first-letter {
+            font-family: 'Cinzel', serif;
+            float: left;
+            font-size: 3.4rem;
+            line-height: 0.85;
+            padding-right: 0.65rem;
+            padding-top: 0.2rem;
+            color: #ffffff;
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
+        }
+
+        .reveal-anim {
+            animation: fadeMist 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes fadeMist {
+            0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .lycoris-scroll::-webkit-scrollbar { width: 5px; }
+        .lycoris-scroll::-webkit-scrollbar-track { background: rgba(6, 6, 8, 0.7); }
+        .lycoris-scroll::-webkit-scrollbar-thumb { background: rgba(212, 212, 216, 0.35); border-radius: 999px; }
+        .lycoris-scroll::-webkit-scrollbar-thumb:hover { background: rgba(244, 244, 245, 0.6); }
+    </style>
+</head>
+<body class="bg-lycoris film-grain min-h-screen flex flex-col justify-between relative">
+
+    <!-- Pétales / cendres argentées -->
+    <div id="petalsLayer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- Barre supérieure -->
+    <header class="w-full max-w-6xl mx-auto px-5 py-6 md:px-10 flex flex-wrap justify-between items-center gap-4 z-40">
+        <div class="flex items-center space-x-3">
+            <span class="w-2 h-2 rounded-full bg-zinc-200 shadow-[0_0_12px_rgba(255,255,255,0.8)]"></span>
+            <span class="font-jp text-xs md:text-sm tracking-[0.3em] text-zinc-300 uppercase">
+                木ノ葉隠れ · Kagetsura Shin
+            </span>
+        </div>
+
+        <div class="flex items-center space-x-3 bg-black/55 backdrop-blur-md px-4 py-2 rounded-full border border-zinc-200/20">
+            <button id="audioToggle" type="button" onclick="toggleMusic()" aria-label="Lecture / Pause"
+                class="text-zinc-300 hover:text-white transition focus:outline-none">
+                <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                </svg>
+                <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5 0a1 1 0 012 0v4a1 1 0 11-2 0V8z" clip-rule="evenodd"/>
+                </svg>
+            </button>
+            <input id="volumeRange" type="range" min="0" max="1" step="0.01" value="0.5"
+                oninput="updateVolume(this.value)" class="w-20 md:w-24 accent-zinc-300 cursor-pointer">
+        </div>
+    </header>
+
+    <!-- Zone Principale -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-4 md:py-8 flex items-center justify-center z-20">
+
+        <!-- ÉTAT 1 : COUVERTURE SCELLÉE -->
+        <section id="coverView" class="w-full flex flex-col items-center justify-center">
+            <div onclick="openArchive()" role="button" tabindex="0"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchive();}"
+                class="monochrome-panel group relative w-full max-w-xl rounded-sm p-10 md:p-14 text-center cursor-pointer transition-all duration-700 hover:-translate-y-1 hover:border-zinc-200/45">
+
+                <!-- Angles fins argentés -->
+                <span class="w-5 h-5 border-t border-l border-zinc-200/45 absolute top-3.5 left-3.5 transition-all group-hover:w-7 group-hover:h-7"></span>
+                <span class="w-5 h-5 border-t border-r border-zinc-200/45 absolute top-3.5 right-3.5 transition-all group-hover:w-7 group-hover:h-7"></span>
+                <span class="w-5 h-5 border-b border-l border-zinc-200/45 absolute bottom-3.5 left-3.5 transition-all group-hover:w-7 group-hover:h-7"></span>
+                <span class="w-5 h-5 border-b border-r border-zinc-200/45 absolute bottom-3.5 right-3.5 transition-all group-hover:w-7 group-hover:h-7"></span>
+
+                <p class="font-jp text-[11px] tracking-[0.4em] text-zinc-400 uppercase mb-7">
+                    Konohagakure · Pays du Feu · 12 ans
+                </p>
+
+                <div class="stone-seal w-20 h-20 rounded-full mx-auto flex items-center justify-center font-jp text-2xl font-medium tracking-widest text-zinc-100 mb-8 transition-transform duration-700 group-hover:scale-105 group-hover:border-white/75">
+                    彼岸
+                </div>
+
+                <h1 class="font-cinzel text-3xl md:text-5xl font-semibold tracking-[0.18em] text-white mb-4">
+                    KAGETSURA SHIN
+                </h1>
+
+                <p class="font-serif italic text-lg md:text-xl text-zinc-300/90 leading-relaxed max-w-md mx-auto mb-9">
+                    « On m'a appris que les shinobis étaient des héros… Pourtant, personne ne m'a jamais expliqué ce que devenaient ceux qu'ils laissaient derrière eux. »
+                </p>
+
+                <div class="silver-line w-2/3 mx-auto mb-6"></div>
+
+                <p class="font-cinzel text-[11px] tracking-[0.34em] text-zinc-400 uppercase group-hover:text-white transition-colors duration-300">
+                    Ouvrir le dossier
+                </p>
+            </div>
+        </section>
+
+        <!-- ÉTAT 2 : ARCHIVES OUVERTES -->
+        <section id="contentView" class="hidden w-full reveal-anim">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div id="navTabs" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
+
+                <button type="button" onclick="closeArchive()"
+                    class="font-cinzel text-[11px] tracking-[0.22em] uppercase px-4 py-1.5 rounded-sm border border-zinc-200/25 bg-black/60 text-zinc-300 hover:bg-zinc-200 hover:text-black transition">
+                    Refermer ✕
+                </button>
+            </div>
+
+            <article class="monochrome-panel rounded-sm overflow-hidden">
+                <!-- En-tête de section -->
+                <div class="px-6 py-7 md:px-14 border-b border-zinc-200/15 flex flex-col md:flex-row md:items-end justify-between gap-3">
+                    <div>
+                        <p id="sectionKanji" class="font-jp text-xs tracking-[0.32em] text-zinc-400 uppercase mb-1.5"></p>
+                        <h2 id="sectionTitle" class="font-cinzel text-2xl md:text-3xl font-semibold text-white tracking-wider"></h2>
+                    </div>
+                    <span id="sectionBadge" class="font-cinzel text-[11px] tracking-[0.25em] text-zinc-400 uppercase"></span>
+                </div>
+
+                <!-- Contenu défilant -->
+                <div id="sectionBody" class="lycoris-scroll px-6 py-8 md:px-14 md:py-11 max-h-[60vh] overflow-y-auto space-y-6 text-lg md:text-[21px] leading-[1.85] text-zinc-200/95">
+                </div>
+
+                <!-- Barre de navigation bas -->
+                <div class="px-6 py-4 md:px-14 bg-black/45 border-t border-zinc-200/15 flex items-center justify-between gap-4">
+                    <button id="prevBtn" type="button" onclick="prevSection()"
+                        class="font-cinzel text-[11px] md:text-xs tracking-[0.22em] uppercase px-4 py-2 rounded-sm border border-zinc-200/20 text-zinc-300 hover:bg-zinc-200 hover:text-black disabled:opacity-25 disabled:pointer-events-none transition">
+                        ← Précédent
+                    </button>
+                    <span class="font-jp text-xs text-zinc-500 tracking-[0.3em] hidden sm:inline">彼岸花 · 影の記録</span>
+                    <button id="nextBtn" type="button" onclick="nextSection()"
+                        class="font-cinzel text-[11px] md:text-xs tracking-[0.22em] uppercase px-4 py-2 rounded-sm border border-zinc-200/20 text-zinc-300 hover:bg-zinc-200 hover:text-black disabled:opacity-25 disabled:pointer-events-none transition">
+                        Suivant →
+                    </button>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer class="w-full py-4 px-4 text-center text-[11px] font-jp tracking-[0.28em] text-zinc-500 z-20">
+        Kagetsura Shin · Konohagakure · Pays du Feu · 12 ans
+    </footer>
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://files.catbox.moe/wpa913.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const sections = [
+            {
+                tab: "I. Enfance",
+                kanji: "第一章 · 嘘の上に築かれた幼少期",
+                title: "I. Une enfance bâtie sur des mensonges",
+                badge: "Histoire RP · 01 / 09",
+                paragraphs: [
+                    "Né au sein d'une famille modeste de Konohagakure, Kagetsura Shin grandit dans un foyer chaleureux, bercé par l'amour de ses parents et les récits d'un monde ninja qu'il croyait juste. Son père, shinobi autrefois reconnu pour son dévouement au village, lui enseignait que la force n'avait de valeur que lorsqu'elle servait à protéger ceux qui en étaient dépourvus, tandis que sa mère, travaillant auprès des blessés, lui répétait qu'aucune vie ne devait être considérée comme insignifiante. Shin était un enfant particulièrement expressif, curieux et profondément attaché aux personnes qui l'entouraient. Il rêvait de devenir un shinobi capable de rendre ses parents fiers, imaginant qu'un jour il pourrait lui aussi protéger les habitants de Konoha et devenir un héros dont les actes seraient racontés aux générations suivantes. Pourtant, derrière cette insouciance se cachait déjà une sensibilité presque maladive au regard des autres. Shin supportait difficilement les reproches, se comparait constamment à ses camarades et cherchait dans chaque compliment une confirmation de sa propre valeur. Son père lui apprenait à accepter l'échec comme une étape nécessaire, mais le jeune garçon ne voyait dans ses erreurs que la preuve qu'il était inférieur aux autres. À cette époque, il ignorait encore que les idéaux qu'il admirait tant seraient bientôt les premières choses qu'il chercherait à détruire."
+                ]
+            },
+            {
+                tab: "II. 7 ans",
+                kanji: "第二章 · 英雄の消失 · 7歳",
+                title: "II. La disparition d'un héros | 7 ans",
+                badge: "Histoire RP · 02 / 09",
+                paragraphs: [
+                    "À l'âge de sept ans, Shin perdit son père au cours d'une mission menée aux frontières du Pays du Feu. Chargé d'escorter plusieurs shinobis et de sécuriser une route commerciale, son groupe fut pris dans une embuscade dont les circonstances demeurèrent volontairement floues dans les rapports transmis au village. Face à une situation devenue critique, son père choisit de rester en arrière afin de permettre aux survivants de regagner Konoha. Quelques jours plus tard, son décès fut officiellement annoncé. Les autorités présentèrent sa disparition comme un acte de bravoure, un sacrifice nécessaire au maintien de la sécurité du Pays du Feu, et les témoignages de ses anciens compagnons ne cessèrent de rappeler à Shin que son père était mort en héros. Pourtant, aucune de ces paroles ne parvint à apaiser l'enfant. Il ne comprenait pas pourquoi les adultes semblaient davantage préoccupés par la valeur de son sacrifice que par l'absence qu'il laissait derrière lui. Il se souvenait de ses promesses, des repas partagés, des entraînements interrompus par des rires, et surtout de cette certitude qu'il avait autrefois, son père rentrerait toujours. Les premiers mois furent marqués par un silence inhabituel, puis par une colère qu'il ne savait pas exprimer. Il commença à détester les récits glorifiant la mort de son père, à détourner le regard lorsque les shinobis portaient leurs uniformes et à se demander si le village avait réellement protégé l'homme qu'il prétendait honorer. Pourtant, il conserva ces pensées pour lui, craignant que les exprimer ne revienne à trahir la mémoire de celui qu'il aimait. C'est ainsi qu'une première fracture s'installa dans son esprit, il continuait d'admirer les shinobis, tout en éprouvant une haine silencieuse envers ce monde qui semblait transformer les disparus en symboles plutôt que de reconnaître les souffrances de ceux qui restaient."
+                ]
+            },
+            {
+                tab: "III. 8 ans",
+                kanji: "第三章 · 書庫の沈黙 · 8歳",
+                title: "III. Le silence des archives | 8 ans",
+                badge: "Histoire RP · 03 / 09",
+                paragraphs: [
+                    "L'année suivant la disparition de son père, Shin commença à chercher des réponses. Il interrogea sa mère sur les circonstances exactes de la mission, tenta de retrouver les anciens compagnons de son père et se mit à consulter les quelques documents auxquels il pouvait accéder. Pourtant, les réponses demeuraient vagues, parfois contradictoires, et plusieurs informations semblaient avoir été volontairement omises. On lui répétait qu'il était trop jeune pour comprendre les responsabilités d'un shinobi, que certaines vérités devaient rester entre les mains de ceux qui avaient autorité et que son père avait accompli son devoir jusqu'au bout. Ces paroles ne firent qu'accroître sa méfiance. Il commença à comprendre que les adultes pouvaient dissimuler des informations, que les rapports pouvaient être incomplets et que la vérité n'était pas toujours aussi simple que les histoires racontées aux enfants de l'Académie. Il n'avait encore aucune preuve d'une quelconque trahison, mais l'incertitude devint progressivement une obsession. Il se mit à imaginer différentes versions de la mission, envisageant que son père ait été abandonné, que ses ordres aient été mauvais ou que certains shinobis aient préféré préserver leur réputation plutôt que de reconnaître leurs erreurs. Ces pensées le rongeaient, car il ne savait jamais lesquelles étaient fondées et lesquelles n'étaient que le produit de sa colère. Sa mère tenta de le ramener à une vie normale, mais Shin commençait déjà à se détacher de la confiance aveugle qu'il avait autrefois accordée au village. Il apprenait à observer les silences, les hésitations et les contradictions, convaincu qu'il finirait par découvrir une vérité que personne ne voulait lui transmettre."
+                ]
+            },
+            {
+                tab: "IV. 9 ans",
+                kanji: "第四章 · 二度目の喪失 · 9歳",
+                title: "IV. Une seconde perte | 9 ans",
+                badge: "Histoire RP · 04 / 09",
+                paragraphs: [
+                    "Deux années après la disparition de son père, alors qu'il accompagnait sa mère dans une localité située en périphérie du Pays du Feu, une attaque menée par des shinobis étrangers provoqua un violent incendie. Les habitants furent pris au piège dans plusieurs bâtiments, et les blessés commencèrent rapidement à s'accumuler. Sa mère, qui travaillait régulièrement auprès des populations vulnérables, refusa d'abandonner ceux qui se trouvaient encore à l'intérieur. Elle parvint à mettre plusieurs enfants en sécurité avant de retourner porter assistance aux derniers survivants. Shin tenta de la suivre, mais fut retenu par un shinobi qui l'empêcha de pénétrer dans le bâtiment. Il se débattit, hurla et supplia qu'on le laisse passer, convaincu qu'il pouvait encore la sauver. Il ne comprenait pas pourquoi les adultes lui ordonnaient de rester à l'écart alors que la personne qu'il aimait le plus était en train de disparaître sous ses yeux. Lorsque les flammes s'éteignirent, sa mère ne faisait plus partie des survivants. Cette nuit-là, Shin perdit définitivement ses derniers repères. Il se mit à rire nerveusement avant de s'effondrer en larmes, incapable de comprendre pourquoi le monde semblait toujours lui arracher ceux auxquels il tenait. Il conserva de cette tragédie une profonde culpabilité, persuadé qu'il aurait dû être plus fort, plus rapide ou simplement capable de faire quelque chose. Mais à cette culpabilité vint s'ajouter une autre pensée, bien plus inquiétante, il avait une nouvelle fois été incapable d'agir, tandis que ceux qui possédaient le pouvoir de décider de son sort lui avaient demandé de rester immobile. Il commença alors à considérer sa propre faiblesse comme la cause de toutes ses souffrances, tout en développant une rancœur envers ceux qui lui avaient imposé son impuissance."
+                ]
+            },
+            {
+                tab: "V. Regard",
+                kanji: "第五章 · 村が見失った少年",
+                title: "V. L'enfant que le village ne savait plus regarder",
+                badge: "Histoire RP · 05 / 09",
+                paragraphs: [
+                    "Recueilli par un ancien shinobi de Konoha, Shin tenta progressivement de reprendre une vie normale. Pourtant, son comportement devint de plus en plus difficile à comprendre. Il pouvait se montrer particulièrement joyeux, rire avec ses camarades et chercher à attirer leur attention, avant de se renfermer brutalement dans le silence à la suite d'une simple remarque. Certaines journées, il semblait débordant d'énergie et de motivation, tandis que d'autres, il perdait toute envie de faire quoi que ce soit, convaincu que ses efforts ne serviraient jamais à rien. Lorsqu'il se sentait rejeté, il pouvait devenir irritable, prononcer des paroles blessantes ou repousser ceux qui tentaient de l'aider, avant de regretter profondément ses réactions quelques instants plus tard. Il lui arrivait également de s'excuser à plusieurs reprises pour des erreurs insignifiantes, craignant constamment de décevoir son entourage. Mais derrière cette instabilité se dessinait une transformation plus profonde. Shin commença à dissimuler ses émotions, non pas parce qu'il les maîtrisait, mais parce qu'il avait peur que les autres découvrent à quel point il était fragile. Il se mit à sourire lorsqu'il était triste, à plaisanter lorsqu'il était en colère et à prétendre que tout allait bien lorsqu'il se sentait complètement perdu. Peu à peu, il développa une manière presque artificielle de se comporter avec les autres, cherchant à devenir celui qu'ils souhaitaient voir plutôt que celui qu'il était réellement. Il pouvait se montrer particulièrement attentionné envers une personne, puis devenir froid dès qu'il sentait que cette affection risquait de le rendre vulnérable. Il avait peur de s'attacher, peur d'être abandonné et surtout peur de devenir un poids pour ceux qui accepteraient de rester à ses côtés. Il ne cherchait pas volontairement à manipuler son entourage, mais il commençait à comprendre qu'en dissimulant ses véritables sentiments, il pouvait éviter certaines blessures, quitte à en provoquer d'autres."
+                ]
+            },
+            {
+                tab: "VI. Confiance",
+                kanji: "第六章 · 持たざる信頼",
+                title: "VI. Une confiance qu'il n'a jamais possédée",
+                badge: "Histoire RP · 06 / 09",
+                paragraphs: [
+                    "Son passage à l'Académie fut marqué par une détermination aussi intense que fragile. Shin travaillait constamment, répétait ses exercices jusqu'à l'épuisement et observait attentivement les progrès de ses camarades, cherchant à comprendre ce qui lui manquait pour parvenir à leur niveau. Pourtant, malgré ses efforts, il demeurait profondément insatisfait de lui-même. Chaque échec lui semblait confirmer qu'il n'était pas fait pour devenir shinobi, tandis que chaque réussite lui paraissait trop insignifiante pour mériter d'être reconnue. Il avait particulièrement du mal à accepter les compliments, persuadé que les autres cherchaient simplement à lui faire plaisir ou qu'ils ne voyaient pas ses véritables lacunes. Il pouvait se montrer particulièrement anxieux avant un exercice, hésiter à prendre des initiatives et abandonner certaines décisions par peur de commettre une erreur. Cette peur de l'échec finit par devenir l'une de ses plus grandes faiblesses, l'empêchant parfois d'exploiter pleinement ses capacités. Pourtant, au fil des années, cette faiblesse commença à se transformer en quelque chose de plus sombre. Shin se mit à observer les comportements de ses camarades avec une attention inhabituelle, cherchant à comprendre ce qui les poussait à agir, ce qui les effrayait et ce qu'ils tentaient de dissimuler. Il remarqua que certains élèves se montraient courageux uniquement lorsqu'ils étaient entourés, que d'autres abandonnaient leurs convictions dès qu'ils étaient confrontés à une autorité et que plusieurs semblaient capables de sacrifier leurs relations pour obtenir de la reconnaissance. Ces observations le poussèrent à remettre en question l'image qu'il avait autrefois du monde ninja. Il ne voyait plus seulement des héros, mais des individus imparfaits, capables de mentir, de faillir et parfois de faire passer leurs propres intérêts avant ceux qu'ils prétendaient protéger. Cette découverte ne lui apporta aucun réconfort. Elle renforça simplement sa conviction que personne ne pouvait réellement être digne de confiance sans avoir été confronté à ses propres limites."
+                ]
+            },
+            {
+                tab: "VII. 11 ans",
+                kanji: "第七章 · 信念の芽生え · 11歳",
+                title: "VII. La naissance d'une conviction | 11 ans",
+                badge: "Histoire RP · 07 / 09",
+                paragraphs: [
+                    "À mesure qu'il grandissait, Shin commença à développer une vision de plus en plus particulière du devoir shinobi. Il ne rejetait pas encore Konoha, ni les principes qui lui avaient été enseignés, mais il ne parvenait plus à accepter les discours glorifiant systématiquement le sacrifice. Pour lui, mourir en mission ne devait pas être considéré comme une preuve absolue de courage, pas plus qu'obéir à un ordre ne garantissait qu'une décision était juste. Il commença à se demander si les shinobis étaient réellement formés pour protéger les autres ou s'ils étaient simplement préparés à accepter leur propre disparition lorsque les circonstances l'exigeaient. Cette réflexion le poussa à rechercher des conversations avec des personnages aux convictions différentes, à observer les décisions des gradés et à écouter les récits de ceux qui avaient vécu des conflits. Il pouvait se montrer particulièrement respectueux envers certains shinobis, tout en développant une méfiance profonde envers d'autres. Son comportement devint parfois contradictoire, il admirait ceux qui prenaient des risques pour protéger leurs compagnons, mais méprisait ceux qui considéraient les pertes comme une simple nécessité militaire. Il voulait croire que le village pouvait être meilleur, tout en étant incapable de se débarrasser de l'idée que les mêmes erreurs se répéteraient indéfiniment. Shin ne cherchait pas encore à renverser les valeurs de Konoha, mais il commençait à construire les siennes, et celles-ci ne reposaient plus sur une confiance absolue dans les institutions. Elles reposaient sur une question qu'il ne cessait de se poser, si les shinobis sont censés protéger les autres, qui protège ceux que le système abandonne ?"
+                ]
+            },
+            {
+                tab: "VIII. Peur",
+                kanji: "第八章 · 残された者を失う恐怖",
+                title: "VIII. La peur de perdre ceux qui restent",
+                badge: "Histoire RP · 08 / 09",
+                paragraphs: [
+                    "Malgré son caractère parfois distant, Shin éprouve un profond besoin d'affection et de reconnaissance. Il lui arrive de s'attacher très rapidement à certaines personnes, de leur accorder une confiance presque excessive et de chercher constamment leur présence. Cependant, cette proximité devient parfois une source d'angoisse. Il craint que les autres finissent par se lasser de lui, qu'ils découvrent ses faiblesses ou qu'ils décident de l'abandonner lorsqu'il se montrera trop difficile à comprendre. Il peut alors devenir maladroit, chercher à attirer leur attention ou, au contraire, les repousser brutalement pour éviter d'être celui qui sera laissé derrière. Lorsqu'il regrette ses réactions, il lui arrive de s'enfermer dans une culpabilité profonde, convaincu qu'il finit toujours par détruire les relations auxquelles il tient. Pourtant, avec le temps, Shin commence à comprendre que cette peur peut devenir une véritable faiblesse. Il sait qu'il ne pourra pas protéger ceux auxquels il tient s'il se contente de les repousser dès qu'il ressent une menace. Mais il ignore comment changer sans perdre cette protection qu'il s'est construite autour de lui. Il voudrait être capable de faire confiance, mais il ne sait plus comment le faire sans avoir l'impression de remettre son propre bonheur entre les mains de quelqu'un d'autre. Cette contradiction devient l'un des principaux moteurs de son évolution : il cherchera constamment à se rapprocher des autres, tout en luttant contre une partie de lui-même qui lui répète que toute relation finit nécessairement par devenir une nouvelle perte."
+                ]
+            },
+            {
+                tab: "IX. 12 ans",
+                kanji: "第九章 · 不確かな未来 · 12歳",
+                title: "IX. Un avenir sans certitude | 12 ans",
+                badge: "Histoire RP · 09 / 09",
+                paragraphs: [
+                    "Aujourd'hui âgé de douze ans, Kagetsura Shin poursuit son apprentissage à l'Académie de Konohagakure, sans véritablement savoir ce qu'il souhaite devenir. Il aspire à devenir un shinobi capable de protéger les autres, mais ignore encore si cette ambition lui appartient réellement ou si elle n'est que le dernier vestige des rêves de ses parents. Il ne nourrit aucune véritable haine envers Konoha, mais éprouve de grandes difficultés à comprendre la Volonté du Feu, convaincu que les sacrifices demandés aux shinobis ne devraient pas toujours être considérés comme une évidence. Derrière son attitude parfois distante, ses réactions imprévisibles et ses sourires incertains se cache un enfant profondément perdu, incapable de comprendre ses propres émotions et constamment tiraillé entre le désir de devenir quelqu'un de bien et la peur de ne jamais être à la hauteur. Il ne recherche ni la gloire, ni la reconnaissance, ni même la vengeance. Il souhaite simplement trouver une raison de continuer à avancer, sans avoir constamment l'impression d'être inférieur aux autres ou de devoir porter le poids de ceux qu'il a perdus. Pourtant, quelque chose commence à changer dans sa manière de penser. Il ne veut plus simplement être celui qui subit les décisions des autres. Il veut comprendre, apprendre, observer et un jour être capable de prendre ses propres décisions, même lorsque celles-ci seront difficiles. Il ignore encore jusqu'où cette volonté pourra le mener, ni ce qu'elle fera de lui lorsque ses convictions seront véritablement mises à l'épreuve. Pour l'instant, Shin ne sait pas encore qui il est, ni ce qu'il attend réellement de son avenir. Il sait simplement qu'il ne veut plus jamais ressentir cette impuissance qui l'a hanté depuis son enfance. Et peut-être qu'un jour, à force de vouloir ne plus jamais être impuissant, il finira par devenir quelqu'un qu'il aurait autrefois lui-même craint.",
+                    "« On m'a appris que les shinobis étaient des héros… Pourtant, personne ne m'a jamais expliqué ce que devenaient ceux qu'ils laissaient derrière eux. » — Kagetsura Shin"
+                ]
+            },
+            {
+                tab: "Objectifs RP",
+                kanji: "任務目標 · Objectifs RP",
+                title: "Objectifs RP — Court, Moyen, Long Terme & Développement",
+                badge: "Dossier RP · I – IV",
+                groups: [
+                    {
+                        heading: "I. Objectifs à court terme",
+                        items: [
+                            "Nouer des liens avec les jeunes shinobis de Konoha en organisant des entraînements collectifs, des activités et des rencontres permettant de créer des scènes RP sans dépendre d'une trame prédéfinie.",
+                            "Chercher à se rapprocher de personnages possédant des personnalités radicalement différentes de la sienne, afin de confronter ses insécurités à des visions du monde opposées.",
+                            "Développer une relation avec un shinobi particulièrement confiant, capable de devenir progressivement un modèle pour Shin, tout en laissant cette relation évoluer librement selon les interactions.",
+                            "Créer une rivalité avec un personnage convaincu que la force et le sacrifice sont les fondements du devoir ninja, afin de confronter Shin à des convictions qu'il commence à rejeter.",
+                            "Chercher à engager des discussions avec des shinobis expérimentés sur leurs missions, leurs pertes et les décisions difficiles qu'ils ont dû prendre, afin de découvrir différentes facettes du monde ninja.",
+                            "Se rapprocher du corps médical et de personnages spécialisés dans les soins afin d'apprendre les gestes de premiers secours et de comprendre les conséquences humaines des conflits.",
+                            "Faire découvrir progressivement son passé à certains personnages, en laissant apparaître des confidences sur la disparition de son père, puis sur celle de sa mère, selon le degré de confiance établi.",
+                            "Chercher à comprendre les motivations de ses camarades et les difficultés qu'ils rencontrent, en créant des scènes où Shin pourra tenter de les aider, parfois maladroitement, et apprendre de ses propres erreurs."
+                        ]
+                    },
+                    {
+                        heading: "II. Objectifs à moyen terme",
+                        items: [
+                            "Développer des trames RP collectives autour des missions, des conflits et des événements du village, en permettant à chaque joueur d'apporter sa propre histoire, ses motivations et ses conséquences.",
+                            "Organiser des rencontres entre shinobis ayant vécu des expériences différentes, afin de confronter leurs visions du sacrifice, de la loyauté, de la justice et de la responsabilité.",
+                            "Développer des relations avec des personnages aux convictions opposées aux siennes, afin de créer des confrontations, des débats et des évolutions mutuelles sans imposer une vision unique des événements.",
+                            "Créer des scènes où Shin pourra s'intéresser aux difficultés des autres shinobis, chercher à les comprendre et les accompagner dans leur évolution, sans que chaque interaction ne ramène systématiquement à son propre passé.",
+                            "Participer à des missions collectives où les décisions, les erreurs et les réussites de chaque personnage pourront avoir des conséquences sur le groupe, favorisant les rapprochements, les tensions et les évolutions relationnelles.",
+                            "Faire évoluer les relations de Shin au fil des événements, en laissant les autres personnages influencer sa vision du monde tout en lui permettant d'influencer également leur parcours.",
+                            "Développer des projets et des entraînements collectifs où Shin pourra prendre des initiatives, collaborer avec d'autres shinobis et contribuer à leur progression autant qu'à la sienne.",
+                            "Faire évoluer progressivement Shin à travers les expériences partagées, les liens qu'il nouera et les événements auxquels il participera, tout en laissant aux autres personnages la possibilité de développer leurs propres arcs narratifs indépendamment de lui."
+                        ]
+                    },
+                    {
+                        heading: "III. Objectifs à long terme",
+                        items: [
+                            "Développer un projet visant à recueillir les témoignages des familles endeuillées et des anciens shinobis, afin de conserver une mémoire plus humaine des conflits et des missions.",
+                            "Créer des relations avec des personnages aux convictions radicalement opposées, afin que Shin puisse être influencé, remis en question ou progressivement amené à défendre des idées de plus en plus difficiles à accepter.",
+                            "Faire évoluer son rapport à la confiance en lui permettant de devenir progressivement quelqu'un sur qui les autres peuvent compter, tout en conservant certaines blessures et contradictions qui pourront ressurgir dans les moments difficiles.",
+                            "Développer une relation importante avec un personnage qui cherchera à le comprendre, sans forcément parvenir à le changer, afin de créer une trame autour de ses difficultés à accepter l'aide et à exprimer ses véritables sentiments.",
+                            "Construire une évolution où ses intentions de protéger les autres pourront progressivement entrer en contradiction avec ses méthodes, ses décisions et sa manière de concevoir le devoir shinobi.",
+                            "Permettre à son parcours de déboucher sur différentes possibilités selon les rencontres et les choix RP, devenir un shinobi profondément humain et protecteur, développer une méfiance envers les institutions, ou s'enfoncer dans une vision plus radicale du monde ninja."
+                        ]
+                    },
+                    {
+                        heading: "IV. Développement RP | Faire découvrir Shin aux autres",
+                        items: [
+                            "Faire découvrir son passé progressivement, en évitant de raconter immédiatement l'intégralité de son histoire à chaque personnage rencontré.",
+                            "Créer des scènes où Shin pourra parler de ses parents, de ses souvenirs et de ses difficultés, mais également des scènes où les autres joueurs pourront découvrir ses blessures à travers ses réactions plutôt que par de simples confidences.",
+                            "Développer des interactions quotidiennes permettant aux autres personnages de s'attacher à lui, de le comprendre ou de constater les contradictions de sa personnalité.",
+                            "Créer des scènes où Shin cherchera à aider un personnage, mais où son manque de confiance ou ses réactions imprévisibles pourront provoquer des difficultés, des conflits ou des rapprochements.",
+                            "Faire évoluer ses relations en fonction des événements, en permettant à certaines amitiés de se renforcer, à certaines rivalités de devenir plus profondes et à certaines relations de se détériorer.",
+                            "Développer des scènes de confrontation où les autres personnages pourront remettre en question ses convictions, l'amener à réfléchir ou renforcer ses doutes.",
+                            "Permettre aux joueurs de proposer leurs propres interactions autour de Shin, en laissant son histoire suffisamment ouverte pour accueillir des personnages et des événements imprévus."
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let currentIndex = 0;
+
+        // Pétales gris / cendres argentées
+        const petalsLayer = document.getElementById('petalsLayer');
+        for (let i = 0; i < 24; i++) {
+            const petal = document.createElement('div');
+            petal.className = 'ash-petal';
+            const size = Math.random() * 8 + 4;
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size * 1.4}px`;
+            petal.style.left = `${Math.random() * 100}vw`;
+            petal.style.animationDuration = `${Math.random() * 8 + 8}s`;
+            petal.style.animationDelay = `${Math.random() * 6}s`;
+            petalsLayer.appendChild(petal);
+        }
+
+        function renderTabs() {
+            const nav = document.getElementById('navTabs');
+            nav.innerHTML = '';
+            sections.forEach((sec, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = sec.tab;
+                btn.className = idx === currentIndex
+                    ? 'font-cinzel text-[11px] tracking-[0.14em] uppercase px-3 py-1.5 rounded-sm border border-zinc-200/70 bg-zinc-200 text-black font-semibold shadow'
+                    : 'font-cinzel text-[11px] tracking-[0.14em] uppercase px-3 py-1.5 rounded-sm border border-zinc-200/15 bg-black/55 text-zinc-400 hover:text-white hover:border-zinc-200/40 transition';
+                btn.onclick = () => goToSection(idx);
+                nav.appendChild(btn);
+            });
+        }
+
+        function renderSection() {
+            const sec = sections[currentIndex];
+            document.getElementById('sectionKanji').textContent = sec.kanji;
+            document.getElementById('sectionTitle').textContent = sec.title;
+            document.getElementById('sectionBadge').textContent = sec.badge;
+
+            const body = document.getElementById('sectionBody');
+            body.classList.remove('reveal-anim');
+            void body.offsetWidth;
+            body.classList.add('reveal-anim');
+            body.scrollTop = 0;
+            body.innerHTML = '';
+
+            if (sec.paragraphs) {
+                sec.paragraphs.forEach((text, i) => {
+                    const p = document.createElement('p');
+                    if (text.startsWith('«')) {
+                        p.className = 'italic text-zinc-200 pl-6 border-l border-zinc-300/65 bg-white/[0.03] py-4 pr-5 mt-6 tracking-wide';
+                    } else if (i === 0) {
+                        p.className = 'drop-cap text-zinc-200/95';
+                    }
+                    p.textContent = text;
+                    body.appendChild(p);
+                });
+            }
+
+            if (sec.groups) {
+                sec.groups.forEach(group => {
+                    const block = document.createElement('div');
+                    block.className = 'space-y-3 pb-6 border-b border-zinc-200/10 last:border-none';
+
+                    const h3 = document.createElement('h3');
+                    h3.className = 'font-cinzel text-lg md:text-xl font-semibold text-white tracking-wider';
+                    h3.textContent = group.heading;
+                    block.appendChild(h3);
+
+                    const ul = document.createElement('ul');
+                    ul.className = 'space-y-3 pl-1';
+                    group.items.forEach(item => {
+                        const li = document.createElement('li');
+                        li.className = 'flex items-start gap-3.5 text-zinc-200/90';
+                        li.innerHTML = `<span class="text-zinc-400 mt-1.5 text-[10px]">◆</span><span>${item}</span>`;
+                        ul.appendChild(li);
+                    });
+                    block.appendChild(ul);
+                    body.appendChild(block);
+                });
+            }
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === sections.length - 1;
+            renderTabs();
+        }
+
+        function openArchive() {
+            document.getElementById('coverView').classList.add('hidden');
+            document.getElementById('contentView').classList.remove('hidden');
+            renderSection();
+        }
+
+        function closeArchive() {
+            document.getElementById('contentView').classList.add('hidden');
+            document.getElementById('coverView').classList.remove('hidden');
+        }
+
+        function goToSection(idx) {
+            if (idx >= 0 && idx < sections.length) {
+                currentIndex = idx;
+                renderSection();
+            }
+        }
+
+        function prevSection() { goToSection(currentIndex - 1); }
+        function nextSection() { goToSection(currentIndex + 1); }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const iconPlay = document.getElementById('iconPlay');
+        const iconPause = document.getElementById('iconPause');
+        bgMusic.volume = 0.5;
+
+        function toggleMusic() {
+            if (!bgMusic.querySelector('source').getAttribute('src')) return;
+            if (bgMusic.paused) {
+                bgMusic.play().then(() => {
+                    iconPlay.classList.add('hidden');
+                    iconPause.classList.remove('hidden');
+                }).catch(() => {});
+            } else {
+                bgMusic.pause();
+                iconPlay.classList.remove('hidden');
+                iconPause.classList.add('hidden');
+            }
+        }
+
+        function updateVolume(val) {
+            bgMusic.volume = parseFloat(val);
+        }
+    </script>
+</body>
+</html>
